@@ -1,0 +1,17 @@
+# Use after copying the existing bench into the named volume. The Windows
+# source tree remains a rollback copy; the Actforce app stays bind-mounted for
+# live development edits.
+services:
+  frappe:
+    volumes:
+      - actforce-bench:/workspace/development/frappe-bench
+      # Serve site configuration, assets and private files from Linux storage.
+      - actforce-sites:/workspace/development/frappe-bench/sites
+
+volumes:
+  actforce-bench:
+    external: true
+    name: actforce_erp_dev_bench
+  actforce-sites:
+    external: true
+    name: actforce_erp_dev_sites

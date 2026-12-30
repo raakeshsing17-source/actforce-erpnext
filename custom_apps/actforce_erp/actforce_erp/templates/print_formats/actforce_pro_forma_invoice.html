@@ -1,0 +1,66 @@
+<style>
+  .actforce-pfi { font-family: Arial, sans-serif; color: #263238; font-size: 9pt; }
+  .actforce-pfi h2 { margin: 6mm 0 1mm; font-size: 16pt; color: #202b35; }
+  .actforce-pfi .warning { color: #8b2430; font-weight: bold; font-size: 9pt; margin-bottom: 4mm; }
+  .actforce-pfi .details, .actforce-pfi .items, .actforce-pfi .totals, .actforce-pfi .addresses { width: 100%; border-collapse: collapse; }
+  .actforce-pfi .details td { width: 50%; padding: 2mm 2mm 2mm 0; vertical-align: top; }
+  .actforce-pfi .addresses td { width: 50%; border: 1px solid #d8dfe4; padding: 2mm; vertical-align: top; }
+  .actforce-pfi .items { margin-top: 5mm; table-layout: fixed; }
+  .actforce-pfi .items th, .actforce-pfi .items td { border: 1px solid #d8dfe4; padding: 2mm; vertical-align: top; word-wrap: break-word; }
+  .actforce-pfi .items th { background: #edf1f4; }
+  .actforce-pfi .items tr { page-break-inside: avoid; }
+  .actforce-pfi .num { text-align: right; white-space: nowrap; }
+  .actforce-pfi .totals { width: 57%; margin: 4mm 0 0 auto; }
+  .actforce-pfi .totals td { padding: 1.2mm 0; border-bottom: 1px solid #e6e9ec; }
+  .actforce-pfi .totals .grand td { font-weight: bold; font-size: 11pt; border-top: 1px solid #9aa8b2; }
+  .actforce-pfi .section { margin-top: 5mm; page-break-inside: avoid; }
+  .actforce-pfi .section h3 { font-size: 9pt; margin: 0 0 1mm; }
+  .actforce-pfi .disclaimer { border-top: 1px solid #d8dfe4; margin-top: 5mm; padding-top: 2mm; color: #53616b; font-size: 8pt; page-break-inside: avoid; }
+  .actforce-pfi .stamp { float: right; width: 22mm; height: 22mm; object-fit: contain; }
+</style>
+<div class="page-break">
+{% if letter_head and not no_letterhead %}<div class="letter-head{% if print_settings.repeat_header_footer %} hidden-pdf{% endif %}" {% if print_settings.repeat_header_footer %}id="header-html"{% endif %}>{{ letter_head }}</div>{% endif %}
+<div class="actforce-pfi">
+  <h2>Pro Forma Invoice{% if doc.docstatus == 0 %} <span style="font-size:9pt;color:#63717b;">Draft</span>{% endif %}</h2>
+  <div class="warning">PRO FORMA INVOICE — NOT A TAX INVOICE</div>
+  <table class="details">
+    <tr><td><strong>Pro Forma No.</strong><br>{{ doc.name }}</td><td><strong>Date</strong><br>{{ doc.get_formatted("transaction_date") }}</td></tr>
+    <tr><td><strong>Customer / Prospect</strong><br>{{ doc.customer_name }}</td><td><strong>Valid Till</strong><br>{{ doc.get_formatted("valid_till") if doc.valid_till else "To be confirmed" }}</td></tr>
+    <tr><td><strong>Source</strong><br>{% if doc.source_type == "Manual" %}Prepared directly{% else %}{{ doc.source_type }} {{ doc.source_document }}{% endif %}{% if doc.actforce_enquiry %}<br>Enquiry {{ doc.actforce_enquiry }}{% endif %}</td><td><strong>Currency</strong><br>{{ doc.currency }}</td></tr>
+  </table>
+  <table class="addresses"><tr>
+    <td><strong>Proposed billing address</strong><br>{{ doc.billing_address or "To be confirmed" }}</td>
+    <td><strong>Proposed delivery address</strong><br>{{ doc.shipping_address or "To be confirmed" }}</td>
+  </tr></table>
+  <table class="items">
+    <thead><tr><th style="width:6%;">#</th><th style="width:43%;">Item and description</th><th class="num" style="width:12%;">Qty</th><th class="num" style="width:18%;">Unit rate</th><th class="num" style="width:21%;">Amount</th></tr></thead>
+    <tbody>{% for row in doc.items %}<tr>
+      <td>{{ row.idx }}</td>
+      <td><strong>{{ row.item_name or row.item_code }}</strong>{% if row.item_code %}<br>{{ row.item_code }}{% endif %}{% if row.description and row.description != row.item_name %}<br>{{ row.description }}{% endif %}{% if row.discount_percentage %}<br>Line discount {{ row.discount_percentage }}%{% endif %}</td>
+      <td class="num">{{ row.qty }} {{ row.uom or "" }}</td>
+      <td class="num">{{ frappe.utils.fmt_money(row.rate, currency=doc.currency) }}</td>
+      <td class="num">{{ frappe.utils.fmt_money(row.amount, currency=doc.currency) }}</td>
+    </tr>{% endfor %}</tbody>
+  </table>
+  <table class="totals">
+    <tr><td>Subtotal</td><td class="num">{{ frappe.utils.fmt_money(doc.total, currency=doc.currency) }}</td></tr>
+    {% if doc.discount_amount %}<tr><td>Additional discount</td><td class="num">{{ frappe.utils.fmt_money(doc.discount_amount, currency=doc.currency) }}</td></tr>{% endif %}
+    {% for tax in doc.taxes %}<tr><td>{{ tax.description }}</td><td class="num">{{ frappe.utils.fmt_money(tax.tax_amount, currency=doc.currency) }}</td></tr>{% endfor %}
+    <tr class="grand"><td>Grand total {{ doc.currency }}</td><td class="num">{{ frappe.utils.fmt_money(doc.grand_total, currency=doc.currency) }}</td></tr>
+    {% if doc.rounded_total and doc.rounded_total != doc.grand_total %}<tr><td>Rounded total</td><td class="num">{{ frappe.utils.fmt_money(doc.rounded_total, currency=doc.currency) }}</td></tr>{% endif %}
+  </table>
+  {% if doc.payment_terms %}<div class="section"><h3>Payment terms</h3>{{ doc.payment_terms }}</div>{% endif %}
+  {% if doc.delivery_terms %}<div class="section"><h3>Delivery terms</h3>{{ doc.delivery_terms }}</div>{% endif %}
+  {% if doc.customer_notes %}<div class="section"><h3>Notes</h3>{{ doc.customer_notes }}</div>{% endif %}
+  {% if doc.terms %}<div class="section"><h3>Terms and conditions</h3>{{ doc.terms }}</div>{% endif %}
+  <div class="disclaimer">
+    {% if doc.docstatus == 1 %}{% set stamp = frappe.db.get_value("Company", doc.company, "actforce_stamp") %}{% if stamp %}<img class="stamp" src="{{ stamp }}" alt="Actforce seal">{% endif %}{% endif %}
+    This is a preliminary commercial document for the proposed transaction. It is not a GST tax invoice and does not itself record a receivable or payment. A final invoice, where applicable, will be issued separately.<br>
+    {% if doc.docstatus == 0 %}Draft for internal review; not issued.{% else %}Computer-generated copy; issuer signature is not required for this copy.{% endif %}
+  </div>
+</div>
+<div {% if print_settings.repeat_header_footer %}id="footer-html" class="visible-pdf"{% endif %}>
+  {% if footer and not no_letterhead %}<div class="letter-head-footer">{{ footer }}</div>{% endif %}
+  {% if print_settings.repeat_header_footer %}<p class="text-center small page-number visible-pdf">Page <span class="page"></span> of <span class="topage"></span></p>{% endif %}
+</div>
+</div>

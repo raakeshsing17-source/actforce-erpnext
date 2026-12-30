@@ -1,0 +1,281 @@
+{
+ "doctype": "DocType",
+ "name": "Actforce Enquiry",
+ "module": "Actforce ERP",
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "label": "Series",
+   "fieldtype": "Select",
+   "options": "ENQ-.YYYY.-.#####",
+   "default": "ENQ-.YYYY.-.#####",
+   "reqd": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "company",
+   "label": "Company",
+   "fieldtype": "Link",
+   "options": "Company",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "received_on",
+   "label": "Received On",
+   "fieldtype": "Date",
+   "reqd": 1,
+   "default": "Today",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "customer",
+   "label": "Customer",
+   "fieldtype": "Link",
+   "options": "Customer",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "lead", "label": "Prospect Lead", "fieldtype": "Link", "options": "Lead",
+   "in_list_view": 1, "in_standard_filter": 1,
+   "description": "Use a Lead for a prospective buyer; create a Customer only after approval."
+  },
+  {"fieldname":"prospect_name","label":"Prospect Name","fieldtype":"Data","in_list_view":1},
+  {"fieldname":"prospect_company","label":"Prospect Company","fieldtype":"Data"},
+  {"fieldname":"prospect_gstin","label":"Prospect GSTIN","fieldtype":"Data"},
+  {"fieldname":"prospect_address","label":"Prospect Address","fieldtype":"Small Text"},
+  {"fieldname":"estimated_value","label":"Estimated Value","fieldtype":"Currency"},
+  {
+   "fieldname": "contact",
+   "label": "Contact Person",
+   "fieldtype": "Link",
+   "options": "Contact"
+  },
+  {
+   "fieldname": "email",
+   "label": "Email",
+   "fieldtype": "Data",
+   "options": "Email"
+  },
+  {
+   "fieldname": "phone",
+   "label": "Phone",
+   "fieldtype": "Data",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "source",
+   "label": "Source",
+   "fieldtype": "Select",
+   "options": "Email\nWhatsApp\nPhone\nWebsite\nReferral\nOther",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "customer_reference",
+   "label": "Customer Reference",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "assigned_employee",
+   "label": "Assigned Employee",
+   "fieldtype": "Link",
+   "options": "Employee",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "priority",
+   "label": "Priority",
+   "fieldtype": "Select",
+   "options": "Low\nMedium\nHigh\nUrgent",
+   "default": "Medium",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "quotation_due",
+   "label": "Quotation Due",
+   "fieldtype": "Date"
+  },
+  {
+   "fieldname": "delivery_due",
+   "label": "Required Delivery",
+   "fieldtype": "Date"
+  },
+  {
+   "fieldname": "status",
+   "label": "Status",
+   "fieldtype": "Select",
+   "options": "New\nUnder Review\nAwaiting Technical Information\nCosting\nReady for Quotation\nQuotation Submitted\nAwaiting Customer Response\nFollow-up Required\nWon\nLost\nOn Hold",
+   "default": "New",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "next_follow_up",
+   "label": "Next Follow-up",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "internal_remarks",
+   "label": "Internal Remarks",
+   "fieldtype": "Small Text"
+  },
+  {"fieldname":"lost_reason","label":"Lost or Deferred Reason","fieldtype":"Select","options":"\nNo Response\nNot Interested\nPrice Too High\nDeferred\nDuplicate\nOther"},
+  {"fieldname":"lost_reason_detail","label":"Reason Details","fieldtype":"Small Text"},
+  {
+   "fieldname": "parts",
+   "label": "Parts",
+   "fieldtype": "Table",
+   "options": "Actforce Enquiry Part",
+   "reqd": 1
+  },
+  {
+   "fieldname": "follow_ups",
+   "label": "Follow-ups",
+   "fieldtype": "Table",
+   "options": "Actforce Enquiry Follow Up"
+  },
+  {
+   "fieldname": "accepted_quotation",
+   "label": "Accepted Quotation",
+   "fieldtype": "Link",
+   "options": "Quotation",
+   "read_only": 1
+  },
+  {
+   "fieldname": "customer_po_number",
+   "label": "Customer PO Number",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "customer_po_file",
+   "label": "Customer PO File",
+   "fieldtype": "Attach",
+   "read_only": 1
+  },
+  {
+   "fieldname": "acceptance_date",
+   "label": "Acceptance Date",
+   "fieldtype": "Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "accepted_by",
+   "label": "Accepted By",
+   "fieldtype": "Link",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sales_order",
+   "label": "Sales Order",
+   "fieldtype": "Link",
+   "options": "Sales Order",
+   "read_only": 1
+  },
+  {"fieldname":"converted_on","label":"Customer Converted On","fieldtype":"Date","read_only":1},
+  {"fieldname":"converted_by","label":"Customer Converted By","fieldtype":"Link","options":"User","read_only":1}
+ ],
+ "field_order": [
+  "naming_series",
+  "company",
+  "received_on",
+  "customer",
+  "lead",
+  "prospect_name",
+  "prospect_company",
+  "prospect_gstin",
+  "prospect_address",
+  "estimated_value",
+  "contact",
+  "email",
+  "phone",
+  "source",
+  "customer_reference",
+  "assigned_employee",
+  "priority",
+  "quotation_due",
+  "delivery_due",
+  "status",
+  "next_follow_up",
+  "internal_remarks",
+  "lost_reason",
+  "lost_reason_detail",
+  "parts",
+  "follow_ups",
+  "accepted_quotation",
+  "customer_po_number",
+  "customer_po_file",
+  "acceptance_date",
+  "accepted_by",
+  "sales_order",
+  "converted_on",
+  "converted_by"
+ ],
+ "engine": "InnoDB",
+ "track_changes": 1,
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "select": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "select": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "Sales User",
+   "read": 1,
+   "select": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Actforce Technical User",
+   "read": 1,
+   "select": 1,
+   "write": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Actforce Enquiry Reader",
+   "read": 1,
+   "select": 1,
+   "report": 1,
+   "print": 1
+  }
+ ],
+ "autoname": "naming_series:",
+ "title_field": "prospect_name",
+ "search_fields": "customer,lead,prospect_name,customer_reference,status",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "allow_import": 1
+}

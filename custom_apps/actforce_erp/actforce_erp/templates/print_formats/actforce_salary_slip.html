@@ -1,0 +1,69 @@
+<style>
+  .af-slip { font-family: Arial, sans-serif; color: #1d2630; font-size: 9pt; line-height: 1.32; }
+  .af-slip h1 { margin: 0 0 4mm; font-size: 15pt; color: #17212b; }
+  .af-slip .muted { color: #56616d; }
+  .af-slip .meta { width: 100%; border-collapse: collapse; margin-bottom: 5mm; }
+  .af-slip .meta td { width: 50%; padding: 1.4mm 2mm; border-bottom: 1px solid #dbe1e5; vertical-align: top; }
+  .af-slip .field-label { display: block; font-size: 7.5pt; color: #68737d; }
+  .af-slip .earnings { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 2mm 0 5mm; }
+  .af-slip .earnings th, .af-slip .earnings td { border: 1px solid #dbe1e5; padding: 2mm 2.4mm; }
+  .af-slip .earnings th { background: #edf1f4; text-align: left; }
+  .af-slip .earnings .amount { text-align: right; width: 25%; white-space: nowrap; }
+  .af-slip .earnings .section { background: #f7f9fa; font-weight: bold; }
+  .af-slip .totals { width: 100%; border-collapse: collapse; margin-top: 2mm; }
+  .af-slip .totals td { padding: 1.5mm 2mm; border-bottom: 1px solid #dbe1e5; }
+  .af-slip .totals .amount { width: 28%; text-align: right; white-space: nowrap; }
+  .af-slip .totals .net { font-size: 12pt; font-weight: bold; background: #edf1f4; }
+  .af-slip .note { margin-top: 5mm; font-size: 8pt; color: #596570; }
+  .af-slip tr { page-break-inside: avoid; }
+</style>
+{% set money = frappe.utils.fmt_money %}
+{% if letter_head and not no_letterhead %}<div class="letter-head{% if print_settings.repeat_header_footer %} hidden-pdf{% endif %}" {% if print_settings.repeat_header_footer %}id="header-html"{% endif %}>{{ letter_head }}</div>{% endif %}
+<div class="af-slip">
+  <h1>Salary Slip</h1>
+  <table class="meta"><tbody>
+    <tr>
+      <td><span class="field-label">Employee</span>{{ doc.employee_name or doc.employee or "" }}{% if doc.employee %} ({{ doc.employee }}){% endif %}</td>
+      <td><span class="field-label">Period</span>{{ frappe.format(doc.start_date, {"fieldtype": "Date"}) }} to {{ frappe.format(doc.end_date, {"fieldtype": "Date"}) }}</td>
+    </tr>
+    <tr>
+      <td><span class="field-label">Designation and department</span>{{ doc.designation or "—" }}{% if doc.department %} · {{ doc.department }}{% endif %}</td>
+      <td><span class="field-label">Slip reference and issue date</span>{{ doc.name }} · {{ frappe.format(doc.posting_date, {"fieldtype": "Date"}) }}</td>
+    </tr>
+    <tr>
+      <td><span class="field-label">Working days / payment days</span>{{ doc.total_working_days or 0 }} / {{ doc.payment_days or 0 }}</td>
+      <td><span class="field-label">Leave without pay</span>{{ doc.leave_without_pay or 0 }} day(s)</td>
+    </tr>
+  </tbody></table>
+  <table class="earnings"><tbody>
+    <tr class="section"><th colspan="2">Earnings</th></tr>
+    {% for row in doc.earnings or [] %}
+    <tr><td>{{ row.salary_component }}</td><td class="amount">{{ money(row.amount or 0, currency=doc.currency or "INR") }}</td></tr>
+    {% endfor %}
+    {% if not doc.earnings %}<tr><td colspan="2" class="muted">No earning components recorded.</td></tr>{% endif %}
+    <tr class="section"><th colspan="2">Deductions</th></tr>
+    {% for row in doc.deductions or [] %}
+    <tr><td>{{ row.salary_component }}</td><td class="amount">{{ money(row.amount or 0, currency=doc.currency or "INR") }}</td></tr>
+    {% endfor %}
+    {% if not doc.deductions %}<tr><td colspan="2" class="muted">No deduction components recorded.</td></tr>{% endif %}
+  </tbody></table>
+  {% if doc.get("employer_contributions") %}
+  <table class="earnings"><tbody>
+    <tr class="section"><th colspan="2">Employer contributions (outside net pay)</th></tr>
+    {% for row in doc.employer_contributions %}
+    <tr><td>{{ row.salary_component }}</td><td class="amount">{{ money(row.amount or 0, currency=doc.currency or "INR") }}</td></tr>
+    {% endfor %}
+  </tbody></table>
+  {% endif %}
+  <table class="totals"><tbody>
+    <tr><td>Gross earnings</td><td class="amount">{{ money(doc.gross_pay or 0, currency=doc.currency or "INR") }}</td></tr>
+    <tr><td>Total deductions</td><td class="amount">{{ money(doc.total_deduction or 0, currency=doc.currency or "INR") }}</td></tr>
+    <tr class="net"><td>Net payable</td><td class="amount">{{ money(doc.rounded_total or doc.net_pay or 0, currency=doc.currency or "INR") }}</td></tr>
+  </tbody></table>
+  {% if doc.total_in_words %}<p class="note">Amount in words: {{ doc.total_in_words }}</p>{% endif %}
+  <p class="note">This is a computer-generated salary slip and does not require a handwritten signature. Access is restricted to the employee concerned and authorized payroll personnel.</p>
+</div>
+<div {% if print_settings.repeat_header_footer %}id="footer-html" class="visible-pdf"{% endif %}>
+  {% if footer and not no_letterhead %}<div class="letter-head-footer">{{ footer }}</div>{% endif %}
+  {% if print_settings.repeat_header_footer %}<p class="text-center small page-number visible-pdf">Page <span class="page"></span> of <span class="topage"></span></p>{% endif %}
+</div>

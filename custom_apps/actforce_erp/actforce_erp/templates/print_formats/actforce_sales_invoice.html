@@ -1,0 +1,69 @@
+<style>
+  .actforce-invoice { font-family: Arial, sans-serif; color: #263238; font-size: 8.5pt; }
+  .actforce-invoice h2 { margin: 6mm 0 3mm; font-size: 16pt; color: #202b35; }
+  .actforce-invoice .muted { color: #63717b; }
+  .actforce-invoice .details, .actforce-invoice .items, .actforce-invoice .totals { width: 100%; border-collapse: collapse; }
+  .actforce-invoice .details td { width: 50%; padding: 1.7mm 2mm 1.7mm 0; vertical-align: top; }
+  .actforce-invoice .addresses, .actforce-invoice .transport { width: 100%; border-collapse: collapse; margin-top: 3mm; }
+  .actforce-invoice .addresses td, .actforce-invoice .transport td { border: 1px solid #d8dfe4; padding: 2.5mm; vertical-align: top; width: 50%; }
+  .actforce-invoice .box-label { display: block; color: #63717b; font-size: 7.5pt; text-transform: uppercase; letter-spacing: .3px; margin-bottom: 1mm; }
+  .actforce-invoice .items { margin-top: 5mm; table-layout: fixed; }
+  .actforce-invoice .items th { background: #edf1f4; color: #25313a; font-weight: bold; }
+  .actforce-invoice .items th, .actforce-invoice .items td { border: 1px solid #d8dfe4; padding: 2mm; vertical-align: top; word-wrap: break-word; }
+  .actforce-invoice .items tr, .actforce-invoice .section, .actforce-invoice .issue-note { page-break-inside: avoid; }
+  .actforce-invoice .num { text-align: right; white-space: nowrap; }
+  .actforce-invoice .totals { width: 62%; margin: 4mm 0 0 auto; }
+  .actforce-invoice .totals td { padding: 1.3mm 0; border-bottom: 1px solid #e6e9ec; }
+  .actforce-invoice .totals .grand td { font-weight: bold; font-size: 11pt; border-top: 1px solid #9aa8b2; }
+  .actforce-invoice .section { margin-top: 5mm; }
+  .actforce-invoice .terms { font-size: 8pt; line-height: 1.35; }
+  .actforce-invoice .terms ol { margin: 1mm 0 0; padding-left: 5mm; }
+  .actforce-invoice .terms li { margin-bottom: .7mm; }
+  .actforce-invoice .issue-note { margin-top: 5mm; border-top: 1px solid #d8dfe4; padding-top: 2mm; color: #53616b; font-size: 8pt; }
+  .actforce-invoice .stamp { width: 22mm; height: 22mm; object-fit: contain; }
+</style>
+<div class="page-break">
+{% if letter_head and not no_letterhead %}<div class="letter-head{% if print_settings.repeat_header_footer %} hidden-pdf{% endif %}" {% if print_settings.repeat_header_footer %}id="header-html"{% endif %}>{{ letter_head }}</div>{% endif %}
+<div class="actforce-invoice">
+  <h2>{{ "Tax Invoice" if doc.docstatus == 1 else "Draft Sales Invoice" }}</h2>
+  <table class="details">
+    <tr><td><strong>Invoice No.</strong><br>{{ doc.name }}</td><td><strong>Invoice Date</strong><br>{{ doc.get_formatted("posting_date") }}</td></tr>
+    <tr><td><strong>Due Date</strong><br>{{ doc.get_formatted("due_date") if doc.due_date else "—" }}</td><td><strong>Place of Supply</strong><br>{{ doc.place_of_supply or "—" }}</td></tr>
+    {% if doc.po_no %}<tr><td><strong>Customer PO</strong><br>{{ doc.po_no }}</td><td><strong>PO Date</strong><br>{{ doc.get_formatted("po_date") if doc.po_date else "—" }}</td></tr>{% endif %}
+    {% if doc.irn %}<tr><td colspan="2"><strong>Invoice Reference Number</strong><br>{{ doc.irn }}</td></tr>{% endif %}
+  </table>
+  <table class="addresses"><tr>
+    <td><span class="box-label">Bill to</span><strong>{{ doc.customer_name or doc.customer }}</strong><br>{{ doc.address_display or "Billing address not recorded" }}<br><strong>GSTIN:</strong> {{ doc.billing_address_gstin or "Not recorded" }}</td>
+    <td><span class="box-label">Ship to / delivery address</span><strong>{{ doc.customer_name or doc.customer }}</strong><br>{{ doc.shipping_address or "Shipping address not recorded" }}{% if doc.shipping_address_name %}<br><span class="muted">{{ doc.shipping_address_name }}</span>{% endif %}</td>
+  </tr><tr>
+    <td><span class="box-label">Dispatch from</span>{{ doc.dispatch_address or "Dispatch address not recorded" }}</td>
+    <td><span class="box-label">Transport</span><strong>Mode:</strong> {{ doc.mode_of_transport or "Not recorded" }}<br><strong>Transporter:</strong> {{ doc.transporter_name or "—" }}<br><strong>Vehicle:</strong> {{ doc.vehicle_no or "—" }}{% if doc.lr_no %}<br><strong>LR / consignment no.:</strong> {{ doc.lr_no }}{% endif %}{% if doc.ewaybill %}<br><strong>E-way bill:</strong> {{ doc.ewaybill }}{% endif %}</td>
+  </tr></table>
+  <table class="items">
+    <thead><tr><th style="width:5%;">#</th><th style="width:37%;">Item and specification</th><th style="width:13%;">HSN/SAC</th><th class="num" style="width:12%;">Qty</th><th class="num" style="width:15%;">Rate</th><th class="num" style="width:18%;">Taxable amount</th></tr></thead>
+    <tbody>{% for row in doc.items %}<tr>
+      <td>{{ row.idx }}</td><td><strong>{{ row.item_name or row.item_code }}</strong>{% if row.description and row.description != row.item_name %}<br>{{ row.description }}{% endif %}</td>
+      <td>{{ row.gst_hsn_code or "—" }}</td><td class="num">{{ row.get_formatted("qty", doc) }} {{ row.uom or "" }}</td><td class="num">{{ row.get_formatted("rate", doc) }}</td><td class="num">{{ row.get_formatted("net_amount", doc) }}</td>
+    </tr>{% endfor %}</tbody>
+  </table>
+  <table class="totals">
+    <tr><td>Taxable total</td><td class="num">{{ doc.get_formatted("net_total") }}</td></tr>
+    {% for tax in doc.taxes %}<tr><td>{{ tax.description or tax.account_head }}{% if tax.rate %} ({{ tax.rate }}%){% endif %}</td><td class="num">{{ tax.get_formatted("tax_amount", doc) }}</td></tr>{% endfor %}
+    {% if doc.discount_amount %}<tr><td>Additional discount</td><td class="num">{{ doc.get_formatted("discount_amount") }}</td></tr>{% endif %}
+    <tr class="grand"><td>Grand total {{ doc.currency }}</td><td class="num">{{ doc.get_formatted("grand_total") }}</td></tr>
+  </table>
+  {% if doc.in_words %}<div class="section"><strong>Amount in words:</strong> {{ doc.in_words }}</div>{% endif %}
+  <div class="section terms"><strong>General terms and conditions</strong>
+    <ol><li>This invoice records the goods or services supplied under the accepted quotation or order; it does not change their agreed terms.</li><li>Payment is due on the date shown above, subject to the agreed payment schedule. Quote the invoice number when paying or reporting a discrepancy.</li></ol>
+    {% if doc.terms %}<div class="specific-terms"><strong>Agreed commercial terms</strong><br>{{ doc.terms }}</div>{% endif %}
+  </div>
+  {% if doc.docstatus == 1 %}
+    {% set company_stamp = frappe.db.get_value("Company", doc.company, "actforce_stamp") %}
+    <table class="issue-note" style="width:100%;"><tr><td style="vertical-align:bottom;">Computer-generated invoice copy. A handwritten issuer signature is not required where electronic issue rules apply. Verify the tax and invoice particulars before use.</td><td style="width:24mm;text-align:right;">{% if company_stamp %}<img class="stamp" src="{{ company_stamp }}" alt="Actforce company seal">{% endif %}</td></tr></table>
+  {% else %}<div class="issue-note">Draft for accountant review. Not a tax invoice and not issued to the customer.</div>{% endif %}
+</div>
+<div {% if print_settings.repeat_header_footer %}id="footer-html" class="visible-pdf"{% endif %}>
+  {% if footer and not no_letterhead %}<div class="letter-head-footer">{{ footer }}</div>{% endif %}
+  {% if print_settings.repeat_header_footer %}<p class="text-center small page-number visible-pdf">Page <span class="page"></span> of <span class="topage"></span></p>{% endif %}
+</div>
+</div>

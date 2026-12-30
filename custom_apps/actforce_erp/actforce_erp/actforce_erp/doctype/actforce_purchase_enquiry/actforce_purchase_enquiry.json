@@ -1,0 +1,35 @@
+{
+ "doctype":"DocType","name":"Actforce Purchase Enquiry","module":"Actforce ERP","autoname":"naming_series:",
+ "track_changes":1,"title_field":"item_description","search_fields":"item_description,item_code,material_request,status",
+ "fields":[
+  {"fieldname":"naming_series","label":"Series","fieldtype":"Select","options":"PENQ-.YYYY.-.#####","default":"PENQ-.YYYY.-.#####","reqd":1,"hidden":1},
+  {"fieldname":"company","label":"Company","fieldtype":"Link","options":"Company","reqd":1},
+  {"fieldname":"request_date","label":"Request Date","fieldtype":"Date","default":"Today","reqd":1,"in_list_view":1},
+  {"fieldname":"material_request","label":"Material Request","fieldtype":"Link","options":"Material Request"},
+  {"fieldname":"item_code","label":"Item Code","fieldtype":"Link","options":"Item"},
+  {"fieldname":"item_description","label":"Required Item or Service","fieldtype":"Data","reqd":1,"in_list_view":1},
+  {"fieldname":"quantity","label":"Required Quantity","fieldtype":"Float","reqd":1,"in_list_view":1},
+  {"fieldname":"uom","label":"UOM","fieldtype":"Link","options":"UOM","reqd":1},
+  {"fieldname":"specifications","label":"Specifications","fieldtype":"Text"},
+  {"fieldname":"required_by","label":"Required By","fieldtype":"Date"},
+  {"fieldname":"quality_requirements","label":"Quality or Certification Requirements","fieldtype":"Small Text"},
+  {"fieldname":"status","label":"Status","fieldtype":"Select","options":"Open\nComparing\nSelected\nOrdered\nClosed","default":"Open","in_list_view":1,"in_standard_filter":1},
+  {"fieldname":"offers_section","label":"Prospective Supplier Offers","fieldtype":"Section Break"},
+  {"fieldname":"offers","label":"Offers","fieldtype":"Table","options":"Actforce Supplier Offer"},
+  {"fieldname":"selection_section","label":"Selection Decision","fieldtype":"Section Break"},
+  {"fieldname":"selected_offer","label":"Selected Offer Row","fieldtype":"Data","read_only":1},
+  {"fieldname":"selection_reason","label":"Reason for Selection","fieldtype":"Small Text","read_only":1},
+  {"fieldname":"selected_on","label":"Selected On","fieldtype":"Date","read_only":1},
+  {"fieldname":"selected_by","label":"Selected By","fieldtype":"Link","options":"User","read_only":1},
+  {"fieldname":"purchase_order","label":"Purchase Order","fieldtype":"Link","options":"Purchase Order","read_only":1},
+  {"fieldname":"internal_notes","label":"Internal Notes","fieldtype":"Small Text"}
+ ],
+ "field_order":["naming_series","company","request_date","material_request","item_code","item_description","quantity","uom","specifications","required_by","quality_requirements","status","offers_section","offers","selection_section","selected_offer","selection_reason","selected_on","selected_by","purchase_order","internal_notes"],
+ "permissions":[
+  {"role":"System Manager","read":1,"select":1,"create":1,"write":1,"delete":1,"print":1,"report":1,"export":1},
+  {"role":"Purchase Manager","read":1,"select":1,"create":1,"write":1,"delete":1,"print":1,"report":1,"export":1},
+  {"role":"Purchase User","read":1,"select":1,"create":1,"write":1,"print":1,"report":1},
+  {"role":"Accounts Manager","read":1,"select":1,"print":1,"report":1},
+  {"role":"Stock Manager","read":1,"select":1,"print":1,"report":1}
+ ]
+}

@@ -1,0 +1,27 @@
+{% extends "templates/web.html" %}
+{% block page_content %}
+<div class="af-attendance" data-kiosk="{{ kiosk_name | e }}" data-manager="{{ 1 if is_manager else 0 }}">
+  <header><img src="/assets/actforce_erp/images/actforce-logo.jpg" alt="Actforce logo"><div><h1>Actforce Attendance</h1><p>Steelfab Industries Unit 2 · Shop-floor kiosk</p></div></header>
+  <div id="af-message" role="status" aria-live="polite">Starting camera and face detection…</div>
+  <section class="af-camera"><video id="af-video" autoplay muted playsinline></video><div class="af-guide">Position one face in the frame</div></section>
+  <div id="af-kiosk-form" {% if not kiosk_name %}hidden{% endif %}>
+    <label for="af-employee">Employee ID</label><input id="af-employee" autocomplete="off" inputmode="text" placeholder="Employee ID">
+    <label for="af-pin">Private 6-digit PIN</label><input id="af-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••">
+    <div class="af-actions"><button id="af-in" type="button">Check In</button><button id="af-out" type="button">Check Out</button></div>
+    <p class="af-note">Your photo and location are captured only when you tap Check In or Check Out. The image is stored privately with that punch.</p>
+  </div>
+  {% if is_manager %}
+  <section class="af-manager"><h2>HR setup</h2><p>Use this section to enrol an employee at the camera and set their private PIN. Tell the employee the PIN directly; it is not displayed again.</p>
+    <label for="af-enroll-employee">Employee ID</label><input id="af-enroll-employee" autocomplete="off">
+    <label for="af-new-pin">New 6-digit PIN</label><input id="af-new-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+    <div class="af-actions"><button id="af-set-pin" type="button">Set PIN</button><button id="af-enroll" type="button">Capture and enrol face</button></div>
+  </section>
+  {% endif %}
+  {% if not kiosk_name %}<p class="af-note">This login is not assigned to an enabled kiosk. HR can configure the kiosk record in ERPNext.</p>{% endif %}
+</div>
+{% endblock %}
+{% block style %}<link rel="stylesheet" href="/assets/actforce_erp/css/attendance-kiosk.css">{% endblock %}
+{% block script %}
+<script src="/assets/actforce_erp/vendor/face-api/face-api.js"></script>
+<script src="/assets/actforce_erp/js/attendance-kiosk.js"></script>
+{% endblock %}

@@ -1,0 +1,17 @@
+{
+ "doctype": "DocType", "name": "Actforce Pro Forma Item", "module": "Actforce ERP",
+ "istable": 1, "editable_grid": 0,
+ "fields": [
+  {"fieldname":"source_item_row","label":"Source Item Row","fieldtype":"Data","read_only":1,"hidden":1},
+  {"fieldname":"item_code","label":"Item Code","fieldtype":"Link","options":"Item","in_list_view":1},
+  {"fieldname":"item_name","label":"Item Name","fieldtype":"Data","in_list_view":1},
+  {"fieldname":"description","label":"Description","fieldtype":"Small Text"},
+  {"fieldname":"qty","label":"Quantity","fieldtype":"Float","in_list_view":1},
+  {"fieldname":"uom","label":"UOM","fieldtype":"Link","options":"UOM","in_list_view":1},
+  {"fieldname":"rate","label":"Unit Rate","fieldtype":"Currency","in_list_view":1},
+  {"fieldname":"discount_percentage","label":"Discount Percent","fieldtype":"Percent"},
+  {"fieldname":"amount","label":"Amount","fieldtype":"Currency","read_only":1,"in_list_view":1},
+  {"fieldname":"net_amount","label":"Net Amount","fieldtype":"Currency","read_only":1}
+ ],
+ "field_order": ["source_item_row","item_code","item_name","description","qty","uom","rate","discount_percentage","amount","net_amount"]
+}

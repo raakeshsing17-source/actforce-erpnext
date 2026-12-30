@@ -1,0 +1,68 @@
+{
+ "doctype": "DocType",
+ "name": "Actforce Cost Operation",
+ "module": "Actforce ERP",
+ "fields": [
+  {
+   "fieldname": "operation_name",
+   "label": "Operation",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "basis",
+   "label": "Calculation Basis",
+   "fieldtype": "Select",
+   "reqd": 1,
+   "in_list_view": 1,
+   "options": "Per Part\nPer Net kg\nPer Gross kg\nPer mm Perimeter\nLaser Formula\nArea per 305 mm\nPer Batch"
+  },
+  {
+   "fieldname": "rate",
+   "label": "Rate (INR)",
+   "fieldtype": "Currency",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "multiplier",
+   "label": "Count / Multiplier",
+   "fieldtype": "Float",
+   "default": "1",
+   "reqd": 1,
+   "description": "For bending enter bends per part; for pipe cutting enter cuts per part. For a batch charge enter the number of batch charges."
+  },
+  {
+   "fieldname": "unit_cost",
+   "label": "Cost per Part",
+   "fieldtype": "Currency",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "batch_cost",
+   "label": "Fixed Batch Cost",
+   "fieldtype": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "notes",
+   "label": "Internal Notes",
+   "fieldtype": "Small Text"
+  }
+ ],
+ "field_order": [
+  "operation_name",
+  "basis",
+  "rate",
+  "multiplier",
+  "unit_cost",
+  "batch_cost",
+  "notes"
+ ],
+ "engine": "InnoDB",
+ "track_changes": 1,
+ "istable": 1,
+ "editable_grid": 1
+}

@@ -1,0 +1,65 @@
+{
+ "doctype": "DocType",
+ "name": "Actforce Enquiry Follow Up",
+ "module": "Actforce ERP",
+ "fields": [
+  {
+   "fieldname": "communication_date",
+   "label": "Communication Date",
+   "fieldtype": "Datetime",
+   "default": "Now",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "owner_user",
+   "label": "Follow-up Owner",
+   "fieldtype": "Link",
+   "options": "User",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "channel",
+   "label": "Channel",
+   "fieldtype": "Select",
+   "options": "Email\nWhatsApp\nPhone\nMeeting\nOther",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "summary",
+   "label": "Discussion Summary",
+   "fieldtype": "Small Text",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "customer_feedback",
+   "label": "Customer Feedback",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "next_action",
+   "label": "Next Action",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "next_follow_up",
+   "label": "Next Follow-up",
+   "fieldtype": "Date",
+   "in_list_view": 1
+  }
+ ],
+ "field_order": [
+  "communication_date",
+  "owner_user",
+  "channel",
+  "summary",
+  "customer_feedback",
+  "next_action",
+  "next_follow_up"
+ ],
+ "engine": "InnoDB",
+ "track_changes": 1,
+ "permissions": [],
+ "istable": 1,
+ "editable_grid": 1
+}

@@ -1,0 +1,17 @@
+{
+ "doctype": "Report",
+ "name": "Actforce Enquiry Search",
+ "report_name": "Actforce Enquiry Search",
+ "ref_doctype": "Actforce Enquiry",
+ "report_type": "Script Report",
+ "is_standard": "Yes",
+ "module": "Actforce ERP",
+ "disabled": 0,
+ "roles": [
+  {"role": "System Manager"},
+  {"role": "Sales Manager"},
+  {"role": "Sales User"},
+  {"role": "Actforce Technical User"},
+  {"role": "Actforce Enquiry Reader"}
+ ]
+}

@@ -1,0 +1,51 @@
+<style>
+  .actforce-stock { font-family: Arial, sans-serif; color: #263238; font-size: 9pt; }
+  .actforce-stock h2 { margin: 7mm 0 3mm; font-size: 16pt; color: #202b35; }
+  .actforce-stock .details, .actforce-stock .items { width: 100%; border-collapse: collapse; }
+  .actforce-stock .details td { width: 50%; padding: 2mm 2mm 2mm 0; vertical-align: top; }
+  .actforce-stock .addresses { width: 100%; border-collapse: collapse; margin-top: 3mm; }
+  .actforce-stock .addresses td { border: 1px solid #d8dfe4; padding: 2.5mm; vertical-align: top; width: 50%; }
+  .actforce-stock .box-label { display: block; color: #63717b; font-size: 7.5pt; text-transform: uppercase; margin-bottom: 1mm; }
+  .actforce-stock .items { margin-top: 6mm; table-layout: fixed; }
+  .actforce-stock .items th { background: #edf1f4; color: #25313a; font-weight: bold; }
+  .actforce-stock .items th, .actforce-stock .items td { border: 1px solid #d8dfe4; padding: 2mm; vertical-align: top; word-wrap: break-word; }
+  .actforce-stock .items tr, .actforce-stock .ack { page-break-inside: avoid; }
+  .actforce-stock .num { text-align: right; white-space: nowrap; }
+  .actforce-stock .ack { margin-top: 5mm; border-top: 1px solid #d8dfe4; padding-top: 2mm; }
+  .actforce-stock .ack td { width: 50%; padding-top: 5mm; vertical-align: bottom; }
+  .actforce-stock .terms { margin-top: 5mm; font-size: 8pt; line-height: 1.35; page-break-inside: avoid; }
+  .actforce-stock .terms h3 { font-size: 9pt; margin: 0 0 1mm; }
+</style>
+<div class="page-break">
+{% if letter_head and not no_letterhead %}<div class="letter-head{% if print_settings.repeat_header_footer %} hidden-pdf{% endif %}" {% if print_settings.repeat_header_footer %}id="header-html"{% endif %}>{{ letter_head }}</div>{% endif %}
+<div class="actforce-stock">
+  {% set is_dispatch = doc.doctype == "Delivery Note" %}
+  <h2>{{ doc.doctype }}{% if doc.docstatus == 0 %} <span style="font-size:9pt;color:#63717b;">Draft</span>{% endif %}</h2>
+  <table class="details">
+    <tr><td><strong>{{ doc.doctype }} No.</strong><br>{{ doc.name }}</td><td><strong>Posting Date</strong><br>{{ doc.get_formatted("posting_date") }}</td></tr>
+    <tr><td><strong>{{ "Customer" if is_dispatch else "Supplier" }}</strong><br>{{ (doc.customer_name or doc.customer) if is_dispatch else (doc.supplier_name or doc.supplier) }}</td><td><strong>Place of Supply</strong><br>{{ doc.place_of_supply or "—" }}</td></tr>
+  </table>
+  <table class="addresses"><tr>
+    <td><span class="box-label">{{ "Bill to customer" if is_dispatch else "Supplier / dispatch from" }}</span>{{ (doc.address_display if is_dispatch else (doc.dispatch_address_display or doc.address_display)) or "Address not recorded" }}{% if is_dispatch and doc.billing_address_gstin %}<br><strong>GSTIN:</strong> {{ doc.billing_address_gstin }}{% elif not is_dispatch and doc.supplier_gstin %}<br><strong>GSTIN:</strong> {{ doc.supplier_gstin }}{% endif %}</td>
+    <td><span class="box-label">{{ "Ship to / delivery address" if is_dispatch else "Ship to / receiving address" }}</span>{{ (doc.shipping_address if is_dispatch else doc.shipping_address_display) or "Address not recorded" }}</td>
+  </tr><tr>
+    <td><span class="box-label">{{ "Dispatch from Actforce" if is_dispatch else "Bill to Actforce" }}</span>{{ (doc.dispatch_address if is_dispatch else doc.billing_address_display) or "Address not recorded" }}</td>
+    <td><span class="box-label">Transport details</span><strong>Mode:</strong> {{ doc.mode_of_transport or "Not recorded" }}<br><strong>Transporter:</strong> {{ doc.transporter_name or "—" }}<br><strong>Vehicle:</strong> {{ doc.vehicle_no or "—" }}{% if doc.lr_no %}<br><strong>LR / consignment no.:</strong> {{ doc.lr_no }}{% endif %}{% if doc.ewaybill %}<br><strong>E-way bill:</strong> {{ doc.ewaybill }}{% endif %}</td>
+  </tr></table>
+  <table class="items"><thead><tr><th style="width:6%;">#</th><th style="width:62%;">Item and specification</th><th class="num" style="width:16%;">Quantity</th><th style="width:16%;">UOM</th></tr></thead>
+    <tbody>{% for row in doc.items %}<tr><td>{{ row.idx }}</td><td><strong>{{ row.item_name or row.item_code }}</strong>{% if row.description and row.description != row.item_name %}<br>{{ row.description }}{% endif %}</td><td class="num">{{ row.get_formatted("qty", doc) }}</td><td>{{ row.uom or "" }}</td></tr>{% endfor %}</tbody>
+  </table>
+  <div class="terms"><h3>{{ "General delivery terms" if is_dispatch else "Internal receipt notes" }}</h3>
+    {% if is_dispatch %}Check quantity and condition at handover; record shortages or damage on the acknowledgment. This note does not replace any required tax invoice or e-way bill.
+    {% else %}Check actual quantity and condition against the purchase order and supplier challan or invoice; record any variance before acceptance.{% endif %}
+    {% if doc.terms %}<div><strong>Additional recorded terms</strong><br>{{ doc.terms }}</div>{% endif %}
+  </div>
+  <div class="ack"><strong>{{ "Customer receipt acknowledgment" if is_dispatch else "Internal goods receipt acknowledgment" }}</strong><br>Received quantity and condition should be checked against the actual goods. Record any shortage or damage before acceptance.
+    <table style="width:100%;border-collapse:collapse;"><tr><td>Issued by: ____________________</td><td>Received by: ____________________</td></tr><tr><td>Date and time: ____________________</td><td>Name and company: ____________________</td></tr></table>
+  </div>
+</div>
+<div {% if print_settings.repeat_header_footer %}id="footer-html" class="visible-pdf"{% endif %}>
+  {% if footer and not no_letterhead %}<div class="letter-head-footer">{{ footer }}</div>{% endif %}
+  {% if print_settings.repeat_header_footer %}<p class="text-center small page-number visible-pdf">Page <span class="page"></span> of <span class="topage"></span></p>{% endif %}
+</div>
+</div>

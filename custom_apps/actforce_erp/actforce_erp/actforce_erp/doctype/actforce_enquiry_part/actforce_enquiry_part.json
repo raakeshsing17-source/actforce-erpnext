@@ -1,0 +1,102 @@
+{
+ "doctype": "DocType",
+ "name": "Actforce Enquiry Part",
+ "module": "Actforce ERP",
+ "fields": [
+  {
+   "fieldname": "part_number",
+   "label": "Part Number",
+   "fieldtype": "Data",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "part_name",
+   "label": "Part Name / Description",
+   "fieldtype": "Data",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "drawing_number",
+   "label": "Drawing Number",
+   "fieldtype": "Data",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "drawing_revision",
+   "label": "Current Drawing Revision",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "material_grade",
+   "label": "Material Grade",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "thickness",
+   "label": "Thickness (mm)",
+   "fieldtype": "Float"
+  },
+  {
+   "fieldname": "dimensions",
+   "label": "Dimensions",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "quantity",
+   "label": "Required Quantity",
+   "fieldtype": "Float",
+   "reqd": 1,
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "uom",
+   "label": "UOM",
+   "fieldtype": "Link",
+   "options": "UOM"
+  },
+  {
+   "fieldname": "operations",
+   "label": "Required Operations",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "technical_requirements",
+   "label": "Special Technical Requirements",
+   "fieldtype": "Text"
+  },
+  {
+   "fieldname": "delivery_due",
+   "label": "Required Delivery",
+   "fieldtype": "Date"
+  },
+  {
+   "fieldname": "technical_notes",
+   "label": "Internal Technical Notes",
+   "fieldtype": "Text"
+  }
+ ],
+ "field_order": [
+  "part_number",
+  "part_name",
+  "drawing_number",
+  "drawing_revision",
+  "material_grade",
+  "thickness",
+  "dimensions",
+  "quantity",
+  "uom",
+  "operations",
+  "technical_requirements",
+  "delivery_due",
+  "technical_notes"
+ ],
+ "engine": "InnoDB",
+ "track_changes": 1,
+ "permissions": [],
+ "istable": 1,
+ "editable_grid": 1,
+ "search_fields": "part_number,part_name,drawing_number",
+ "title_field": "part_number"
+}

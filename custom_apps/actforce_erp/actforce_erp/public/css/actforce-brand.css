@@ -1,0 +1,18 @@
+.for-login .page-card-head img.app-logo,
+.for-signup .page-card-head img.app-logo,
+.for-forgot .page-card-head img.app-logo {
+  max-height: 64px;
+  height: 64px;
+  width: auto;
+}
+
+.for-login .page-card-head-text::before,
+.for-signup .page-card-head-text::before,
+.for-forgot .page-card-head-text::before {
+  content: "Actforce ERP";
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #1f2937;
+}

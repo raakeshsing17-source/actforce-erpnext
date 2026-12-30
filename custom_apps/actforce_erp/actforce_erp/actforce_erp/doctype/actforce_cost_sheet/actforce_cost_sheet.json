@@ -1,0 +1,256 @@
+{
+ "doctype": "DocType",
+ "name": "Actforce Cost Sheet",
+ "module": "Actforce ERP",
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "label": "Series",
+   "fieldtype": "Select",
+   "options": "COST-.YYYY.-.#####",
+   "default": "COST-.YYYY.-.#####",
+   "reqd": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "quotation",
+   "label": "Quotation",
+   "fieldtype": "Link",
+   "options": "Quotation",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "quotation_item_row",
+   "label": "Quotation Row ID",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "item_code",
+   "label": "Item",
+   "fieldtype": "Link",
+   "options": "Item",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "part_name",
+   "label": "Part Name",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "quantity",
+   "label": "Order Quantity",
+   "fieldtype": "Float",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "geometry_section",
+   "label": "Geometry and Weight",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "length_mm",
+   "label": "Blank Length (mm)",
+   "fieldtype": "Float"
+  },
+  {
+   "fieldname": "width_mm",
+   "label": "Blank Width (mm)",
+   "fieldtype": "Float"
+  },
+  {
+   "fieldname": "thickness_mm",
+   "label": "Thickness (mm)",
+   "fieldtype": "Float"
+  },
+  {
+   "fieldname": "perimeter_mm",
+   "label": "Laser Perimeter (mm)",
+   "fieldtype": "Float"
+  },
+  {
+   "fieldname": "laser_start_points",
+   "label": "Laser Start Points",
+   "fieldtype": "Int"
+  },
+  {
+   "fieldname": "density_kg_per_mm3",
+   "label": "Density (kg/mm\u00b3)",
+   "fieldtype": "Float",
+   "default": "0.000008",
+   "description": "Example workbook uses 0.000008 for SS304. Review for each material."
+  },
+  {
+   "fieldname": "scrap_percent",
+   "label": "Blank Allowance (%)",
+   "fieldtype": "Percent",
+   "default": "14",
+   "description": "Example workbook adds 14% to net sheet weight."
+  },
+  {
+   "fieldname": "gross_weight_override_kg",
+   "label": "Gross Weight Override (kg)",
+   "fieldtype": "Float",
+   "description": "Use for pipe or non-rectangular stock when blank dimensions do not give the correct charged weight."
+  },
+  {
+   "fieldname": "net_weight_kg",
+   "label": "Net Weight per Part (kg)",
+   "fieldtype": "Float",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gross_weight_kg",
+   "label": "Charged Weight per Part (kg)",
+   "fieldtype": "Float",
+   "read_only": 1
+  },
+  {
+   "fieldname": "laser_length_divisor",
+   "label": "Laser Length Divisor",
+   "fieldtype": "Float",
+   "default": "2000",
+   "description": "Example workbook: perimeter \u00d7 thickness \u00f7 2000."
+  },
+  {
+   "fieldname": "laser_start_divisor",
+   "label": "Laser Start Divisor",
+   "fieldtype": "Float",
+   "default": "30",
+   "description": "Example workbook: start points \u00d7 thickness \u00f7 30."
+  },
+  {
+   "fieldname": "operations_section",
+   "label": "Selected Operations",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "operations",
+   "label": "Operation Costs",
+   "fieldtype": "Table",
+   "options": "Actforce Cost Operation",
+   "reqd": 1,
+   "description": "Add only required operations. Material is a Per Gross kg row when Actforce supplies it; leave it out for customer-supplied material. Loading and unloading can each be Per Gross kg rows."
+  },
+  {
+   "fieldname": "pricing_section",
+   "label": "Internal Price Calculation",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "direct_unit_cost",
+   "label": "Direct Cost per Part",
+   "fieldtype": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "batch_fixed_cost",
+   "label": "Fixed Cost for Batch",
+   "fieldtype": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "overhead_percent",
+   "label": "Overhead (%)",
+   "fieldtype": "Percent",
+   "default": "15",
+   "description": "Example workbook uses 15%; adjust for the job."
+  },
+  {
+   "fieldname": "markup_percent",
+   "label": "Profit Markup on Cost (%)",
+   "fieldtype": "Percent",
+   "default": "0",
+   "description": "Markup is added on cost after overhead; enter zero if no markup is needed."
+  },
+  {
+   "fieldname": "calculated_unit_rate",
+   "label": "Suggested Quotation Rate per Part",
+   "fieldtype": "Currency",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "calculated_order_total",
+   "label": "Suggested Order Total",
+   "fieldtype": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "internal_notes",
+   "label": "Internal Assumptions",
+   "fieldtype": "Text Editor"
+  }
+ ],
+ "field_order": [
+  "naming_series",
+  "quotation",
+  "quotation_item_row",
+  "item_code",
+  "part_name",
+  "quantity",
+  "geometry_section",
+  "length_mm",
+  "width_mm",
+  "thickness_mm",
+  "perimeter_mm",
+  "laser_start_points",
+  "density_kg_per_mm3",
+  "scrap_percent",
+  "gross_weight_override_kg",
+  "net_weight_kg",
+  "gross_weight_kg",
+  "laser_length_divisor",
+  "laser_start_divisor",
+  "operations_section",
+  "operations",
+  "pricing_section",
+  "direct_unit_cost",
+  "batch_fixed_cost",
+  "overhead_percent",
+  "markup_percent",
+  "calculated_unit_rate",
+  "calculated_order_total",
+  "internal_notes"
+ ],
+ "engine": "InnoDB",
+ "track_changes": 1,
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1
+  },
+  {
+   "role": "Sales User",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1
+  }
+ ],
+ "autoname": "naming_series:",
+ "title_field": "part_name",
+ "search_fields": "quotation,item_code,part_name",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "make_attachments_public": 0
+}

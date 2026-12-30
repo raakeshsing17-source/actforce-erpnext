@@ -1,0 +1,86 @@
+<style>
+  .actforce-order { font-family: Arial, sans-serif; color: #263238; font-size: 9pt; }
+  .actforce-order h2 { margin: 5mm 0 2mm; font-size: 16pt; color: #202b35; }
+  .actforce-order .muted { color: #63717b; }
+  .actforce-order .details, .actforce-order .items, .actforce-order .totals { width: 100%; border-collapse: collapse; }
+  .actforce-order .details td { width: 50%; padding: 1.3mm 2mm 1.3mm 0; vertical-align: top; }
+  .actforce-order .addresses { width: 100%; border-collapse: collapse; margin-top: 2mm; }
+  .actforce-order .addresses td { border: 1px solid #d8dfe4; padding: 1.8mm; vertical-align: top; width: 50%; }
+  .actforce-order .box-label { display: block; color: #63717b; font-size: 7.5pt; text-transform: uppercase; margin-bottom: 1mm; }
+  .actforce-order .items { margin-top: 3mm; table-layout: fixed; }
+  .actforce-order .items th { background: #edf1f4; color: #25313a; font-weight: bold; }
+  .actforce-order .items th, .actforce-order .items td { border: 1px solid #d8dfe4; padding: 1.5mm; vertical-align: top; word-wrap: break-word; }
+  .actforce-order .items tr, .actforce-order .section, .actforce-order .issue-note { page-break-inside: avoid; }
+  .actforce-order .num { text-align: right; white-space: nowrap; }
+  .actforce-order .totals { width: 58%; margin: 3mm 0 0 auto; }
+  .actforce-order .totals td { padding: 1mm 0; border-bottom: 1px solid #e6e9ec; }
+  .actforce-order .totals .grand td { font-weight: bold; font-size: 11pt; border-top: 1px solid #9aa8b2; }
+  .actforce-order .section { margin-top: 3mm; }
+  .actforce-order .section h3 { font-size: 9pt; margin: 0 0 2mm; }
+  .actforce-order .terms { font-size: 8pt; line-height: 1.3; }
+  .actforce-order .terms ol { margin: 1mm 0 0; padding-left: 5mm; }
+  .actforce-order .terms li { margin-bottom: .7mm; }
+  .actforce-order .issue-note { position: relative; margin-top: 3mm; min-height: 13mm; border-top: 1px solid #d8dfe4; padding: 1mm 24mm 0 0; color: #53616b; font-size: 8pt; page-break-inside: avoid; }
+  .actforce-order .stamp { width: 22mm; height: 22mm; object-fit: contain; }
+  .actforce-order .issue-note .stamp { position: absolute; top: 0; right: 0; }
+</style>
+<div class="page-break">
+{% if letter_head and not no_letterhead %}<div class="letter-head{% if print_settings.repeat_header_footer %} hidden-pdf{% endif %}" {% if print_settings.repeat_header_footer %}id="header-html"{% endif %}>{{ letter_head }}</div>{% endif %}
+<div class="actforce-order">
+  {% set is_sales = doc.doctype == "Sales Order" %}
+  {% set party_name = doc.customer_name or doc.customer if is_sales else doc.supplier_name or doc.supplier %}
+  <h2>{{ doc.doctype }}{% if doc.docstatus == 0 %} <span class="muted" style="font-size:9pt;">Draft</span>{% endif %}</h2>
+  <table class="details">
+    <tr><td><strong>{{ doc.doctype }} No.</strong><br>{{ doc.name }}</td><td><strong>Date</strong><br>{{ doc.get_formatted("transaction_date") }}</td></tr>
+    <tr><td><strong>{{ "Customer" if is_sales else "Supplier" }}</strong><br>{{ party_name }}</td><td><strong>Delivery Date</strong><br>{{ doc.get_formatted("delivery_date") if doc.delivery_date else "—" }}</td></tr>
+    {% if is_sales and doc.po_no %}<tr><td colspan="2"><strong>Customer PO</strong><br>{{ doc.po_no }}{% if doc.po_date %} · {{ doc.get_formatted("po_date") }}{% endif %}</td></tr>{% endif %}
+    {% if is_sales and doc.actforce_enquiry %}<tr><td colspan="2"><strong>Enquiry Reference</strong><br>{{ doc.actforce_enquiry }}</td></tr>{% endif %}
+  </table>
+  {% if is_sales %}
+  <table class="addresses"><tr>
+    <td><span class="box-label">Bill to</span><strong>{{ party_name }}</strong><br>{{ doc.address_display or "Billing address not recorded" }}{% if doc.billing_address_gstin %}<br><strong>GSTIN:</strong> {{ doc.billing_address_gstin }}{% endif %}</td>
+    <td><span class="box-label">Ship to / delivery address</span>{{ doc.shipping_address or "Shipping address not recorded" }}</td>
+  </tr><tr>
+    <td><span class="box-label">Dispatch from</span>{{ doc.dispatch_address or "Dispatch address not recorded" }}</td>
+    <td><span class="box-label">Planned transport</span>{{ doc.actforce_transport_mode or "To be confirmed" }}{% if doc.place_of_supply %}<br><strong>Place of supply:</strong> {{ doc.place_of_supply }}{% endif %}</td>
+  </tr></table>
+  {% else %}
+  <table class="addresses"><tr>
+    <td><span class="box-label">Supplier / dispatch from</span><strong>{{ party_name }}</strong><br>{{ doc.dispatch_address_display or doc.address_display or "Supplier address not recorded" }}{% if doc.supplier_gstin %}<br><strong>GSTIN:</strong> {{ doc.supplier_gstin }}{% endif %}</td>
+    <td><span class="box-label">Bill to Actforce</span>{{ doc.billing_address_display or "Billing address not recorded" }}</td>
+  </tr><tr>
+    <td><span class="box-label">Ship to / receiving address</span>{{ doc.shipping_address_display or "Receiving address not recorded" }}</td>
+    <td><span class="box-label">Planned transport</span>{{ doc.actforce_transport_mode or "To be confirmed" }}{% if doc.place_of_supply %}<br><strong>Place of supply:</strong> {{ doc.place_of_supply }}{% endif %}</td>
+  </tr></table>
+  {% endif %}
+  <table class="items">
+    <thead><tr><th style="width:6%;">#</th><th style="width:42%;">Item and specification</th><th class="num" style="width:12%;">Qty</th><th class="num" style="width:19%;">Unit rate</th><th class="num" style="width:21%;">Amount</th></tr></thead>
+    <tbody>{% for row in doc.items %}
+      <tr><td>{{ row.idx }}</td><td><strong>{{ row.item_name or row.item_code }}</strong>{% if row.item_code and row.item_name != row.item_code %}<br><span class="muted">{{ row.item_code }}</span>{% endif %}{% if row.description and row.description != row.item_name %}<br>{{ row.description }}{% endif %}{% if row.actforce_drawing_number %}<br>Drawing {{ row.actforce_drawing_number }}{% if row.actforce_drawing_revision %} · Rev {{ row.actforce_drawing_revision }}{% endif %}{% endif %}</td>
+      <td class="num">{{ row.get_formatted("qty", doc) }} {{ row.uom or "" }}</td><td class="num">{{ row.get_formatted("rate", doc) }}</td><td class="num">{{ row.get_formatted("amount", doc) }}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  <table class="totals">
+    <tr><td>Subtotal</td><td class="num">{{ doc.get_formatted("total") }}</td></tr>
+    {% for tax in doc.taxes %}<tr><td>{{ tax.description or tax.account_head }}</td><td class="num">{{ tax.get_formatted("tax_amount", doc) }}</td></tr>{% endfor %}
+    <tr class="grand"><td>Total {{ doc.currency }}</td><td class="num">{{ doc.get_formatted("grand_total") }}</td></tr>
+  </table>
+  {% if doc.in_words %}<div class="section"><strong>Amount in words:</strong> {{ doc.in_words }}</div>{% endif %}
+  <div class="section terms"><h3>General terms and conditions</h3>
+    {% if is_sales %}
+    <ol><li>Scope covers the listed items, quantities, material responsibility and approved drawings. Confirm changes to price or schedule in writing.</li><li>Taxes, delivery and payment follow the accepted quotation and this order. Report discrepancies before production.</li><li>Production and dispatch follow confirmed requirements and agreed payment milestones.</li></ol>
+    {% else %}
+    <ol><li>Supply the stated items, specifications and drawing revisions. Obtain written approval before substitution or change.</li><li>Confirm price, tax, delivery date and delivery location before acceptance. Cite this purchase order on the supplier invoice and dispatch documents.</li><li>Receipt is subject to quantity and condition checks; record shortages or damage at receipt.</li></ol>
+    {% endif %}
+    {% if doc.terms %}<div class="specific-terms"><strong>Agreed commercial terms</strong><br>{{ doc.terms }}</div>{% endif %}
+  </div>
+  {% if doc.docstatus == 1 %}
+    {% set company_stamp = frappe.db.get_value("Company", doc.company, "actforce_stamp") %}
+    <div class="issue-note">Computer-generated {{ doc.doctype.lower() }} copy. No handwritten issuer signature is required. Acceptance and performance remain subject to the stated terms.{% if company_stamp %}<img class="stamp" src="{{ company_stamp }}" alt="Actforce company seal">{% endif %}</div>
+  {% else %}<div class="issue-note">Draft for internal review. Not issued to the {{ "customer" if is_sales else "supplier" }}.</div>{% endif %}
+</div>
+<div {% if print_settings.repeat_header_footer %}id="footer-html" class="visible-pdf"{% endif %}>
+  {% if footer and not no_letterhead %}<div class="letter-head-footer">{{ footer }}</div>{% endif %}
+  {% if print_settings.repeat_header_footer %}<p class="text-center small page-number visible-pdf">Page <span class="page"></span> of <span class="topage"></span></p>{% endif %}
+</div>
+</div>

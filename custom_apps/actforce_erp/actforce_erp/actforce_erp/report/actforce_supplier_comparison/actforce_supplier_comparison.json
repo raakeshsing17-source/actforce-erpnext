@@ -1,0 +1,6 @@
+{
+ "doctype":"Report","name":"Actforce Supplier Comparison","report_name":"Actforce Supplier Comparison",
+ "ref_doctype":"Actforce Purchase Enquiry","report_type":"Script Report","is_standard":"Yes",
+ "module":"Actforce ERP","disabled":0,
+ "roles":[{"role":"System Manager"},{"role":"Purchase Manager"},{"role":"Purchase User"},{"role":"Accounts Manager"}]
+}

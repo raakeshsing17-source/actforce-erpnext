@@ -1,0 +1,20 @@
+{
+  "doctype": "DocType",
+  "name": "Actforce Attendance Kiosk",
+  "module": "Actforce ERP",
+  "autoname": "field:kiosk_name",
+  "title_field": "kiosk_name",
+  "track_changes": 1,
+  "field_order": ["kiosk_name", "enabled", "kiosk_user", "shift_location", "maximum_accuracy_meters"],
+  "fields": [
+    {"fieldname": "kiosk_name", "fieldtype": "Data", "label": "Kiosk Name", "reqd": 1, "in_list_view": 1},
+    {"fieldname": "enabled", "fieldtype": "Check", "label": "Enabled", "default": "0", "in_list_view": 1},
+    {"fieldname": "kiosk_user", "fieldtype": "Link", "options": "User", "label": "Kiosk Login"},
+    {"fieldname": "shift_location", "fieldtype": "Link", "options": "Shift Location", "label": "Worksite"},
+    {"fieldname": "maximum_accuracy_meters", "fieldtype": "Int", "label": "Maximum GPS Uncertainty (metres)", "default": "150", "non_negative": 1}
+  ],
+  "permissions": [
+    {"role": "System Manager", "read": 1, "write": 1, "create": 1, "delete": 1, "report": 1, "export": 1},
+    {"role": "HR Manager", "read": 1, "write": 1, "create": 1, "report": 1}
+  ]
+}
